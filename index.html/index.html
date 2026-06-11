@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>一个小问题</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html { width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; background-color: #f5f5f5; }
+
+        /* 页面切换基础样式 */
+        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: opacity 0.6s ease-in-out; opacity: 0; pointer-events: none; z-index: 1; }
+        .page.active { opacity: 1; pointer-events: auto; z-index: 10; }
+
+        /* 背景层通用样式 */
+        .bg-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            z-index: -1; transition: background-image 0.5s ease-in-out;
+        }
+
+        /* 黑色遮罩，确保文字在任何背景下都清晰可见 */
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); z-index: 0; }
+
+        /* 文本排版 */
+        .content { position: relative; z-index: 2; color: white; padding: 20px; max-width: 90%; line-height: 1.8; font-size: 18px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        h1 { font-size: 26px; margin-bottom: 40px; font-weight: 500; letter-spacing: 1px; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        p { margin-bottom: 20px; }
+        .english-text { font-style: italic; font-size: 16px; opacity: 0.9; margin-top: 10px; display: block; }
+
+        /* 按钮组 */
+        .btn-group { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 300px; margin: 30px auto 0; }
+        button { background: rgba(255, 255, 255, 0.9); border: none; padding: 15px 0; border-radius: 30px; font-size: 18px; color: #333; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.2s, background 0.2s; width: 100%; }
+        button:active { transform: scale(0.95); background: #fff; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.7); color: #555; }
+
+        /* 初始页特殊样式（亮色） */
+        #page-start .bg-layer { background-image: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); }
+        #page-start .overlay { display: none; }
+        #page-start h1 { color: #333; text-shadow: none; }
+        #page-start button { background: white; border: 1px solid #eee; }
+
+        /* 隐藏音频元素 */
+        #bgMusic { position: fixed; top: -100vh; left: -100vw; width: 1px; height: 1px; opacity: 0; }
+
+        /* 烟花画布 */
+        #fireworks-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+        /* --- 关键：特定页面的背景设置 --- */
+
+        /* 1. 选择“没有”时 -> 图一：樱花树下对视 (四谎) */
+        #page-no .bg-layer {
+            background-image: url('bg-initial.jpg'); /* 请替换为你的第一张图路径 */
+        }
+
+        /* 2. 表白成功时 -> 图二：女孩指向男孩 (四谎) */
+        #page-future .bg-layer {
+            background-image: url('bg-success.jpg'); /* 请替换为你的第二张图路径 */
+        }
+
+        /* 3. 表白失败时 -> 图三：三人看海 (巨人) */
+        #page-better .bg-layer {
+            background-image: url('bg-fail.jpg'); /* 请替换为你的第三张图路径 */
+        }
+
+        /* 其他中间过渡页面保持暗色背景，以免喧宾夺主 */
+        #page-have .bg-layer, #page-dont-know .bg-layer, #page-know .bg-layer {
+            background-color: #2c3e50; /* 深蓝灰色底 */
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 隐藏的音频 -->
+    <audio id="bgMusic" preload="auto" loop muted>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 第1个问题 -->
+    <div id="page-start" class="page active">
+        <div class="bg-layer"></div>
+        <div class="content">
+            <h1>你有喜欢的人吗？</h1>
+            <div class="btn-group">
+                <button onclick="goToPage('page-have')">有</button>
+                <button class="btn-secondary" onclick="goToPage('page-no')">没有</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分支A：有喜欢的人 -> 告别与祝福 -->
+    <div id="page-have" class="page">
+        <div class="bg-layer"></div>
+        <div class="overlay"></div>
+        <div class="content">
+            <p>有些话压在心里很久了，现在说出来也没什么负担了。</p>
+            <p>祝你有美好的爱情，而我也要去追寻属于我的生活啦。</p>
+            <br>
+            <span class="english-text">"Must be ragged but I still stay by your side"</span>
+            <p style="font-size: 16px; opacity: 0.8; margin-top: 20px;">即便如此，我依然愿意提供帮助。</p>
+            <br><br>
+            <button style="padding: 10px 30px; font-size: 14px; width: auto;" onclick="location.reload()">返回</button>
+        </div>
+    </div>
+
+    <!-- 第2个问题 -->
+    <div id="page-no" class="page">
+        <div class="bg-layer"></div>
+        <div class="overlay"></div> <!-- 加一层遮罩让文字在樱花背景下更清晰 -->
+        <div class="content">
+            <h1>你知道其实我对你挺有好感的吗？</h1>
+            <div class="btn-group">
+                <button onclick="goToPage('page-dont-know')">不知道</button>
+                <button class="btn-secondary" onclick="goToPage('page-know')">知道</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分支B-1：不知道 -> 享受假期 -->
+    <div id="page-dont-know" class="page">
+        <div class="bg-layer"></div>
+        <div class="overlay"></div>
+        <div class="content">
+            <p>好吧，现在你知道了。</p>
+            <p>既然没有想法，那我们就好好享受假期。</p>
+            <br><br>
+            <button style="padding: 10px 30px; font-size: 14px; width: auto;" onclick="location.reload()">返回</button>
+        </div>
+    </div>
+
+    <!-- 分支B-2：知道 -> 最后的邀约 -->
+    <div id="page-know" class="page">
+        <div class="bg-layer"></div>
+        <div class="overlay"></div>
+        <div class="content">
+            <p>那你是否愿意与我同行？</p>
+            <p>你身上有种很安静的力量，让我觉得，哪怕是沉默地坐一会儿，也很舒服。</p>
+            <div class="btn-group">
+                <button onclick="goToPage('page-future')">我希望能与你走向远方</button>
+                <button class="btn-secondary" onclick="goToPage('page-better')">我希望我们都能在更好的远方遇见更好的人</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结局1：双向奔赴 (带烟花 + 图二背景) -->
+    <div id="page-future" class="page">
+        <canvas id="fireworks-canvas"></canvas>
+        <div class="bg-layer"></div>
+        <div class="overlay"></div>
+        <div class="content">
+            <p style="font-size: 22px;">那就让我们一起出发吧。</p>
+            <p>未来的路，我们一起走。</p>
+        </div>
+    </div>
+
+    <!-- 结局2：美好祝愿 (图三背景) -->
+    <div id="page-better" class="page">
+        <div class="bg-layer"></div>
+        <div class="overlay"></div>
+        <div class="content">
+            <p>谢谢你曾给过我的那份安静与陪伴。</p>
+            <p>祝我们在彼此看不到的岁月里，熠熠生辉。</p>
+            <br><br>
+            <button style="padding: 10px 30px; font-size: 14px; width: auto;" onclick="location.reload()">返回</button>
+        </div>
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlaying = false;
+
+        function goToPage(pageId) {
+            // 触发音乐（兼容手机端）
+            if (!isPlaying) {
+                bgMusic.muted = false;
+                bgMusic.play().catch(e => console.log("等待用户交互:", e));
+                isPlaying = true;
+            }
+
+            // 切换页面
+            const currentPage = document.querySelector('.page.active');
+            if(currentPage) currentPage.classList.remove('active');
+
+            const targetPage = document.getElementById(pageId);
+            if(targetPage) targetPage.classList.add('active');
+
+            // 如果进入了双向奔赴页面，启动烟花
+            if (pageId === 'page-future') {
+                startFireworks();
+            } else {
+                stopFireworks(); // 离开该页面时停止烟花
+            }
+        }
+
+        /* ========== 极简烟花引擎 ========== */
+        let fireworksInterval = null;
+        let animationFrame = null;
+
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // 设置画布大小适应屏幕
+            const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+            resize();
+            window.addEventListener('resize', resize);
+
+            let particles = [];
+            const colors = ['#ff9a9e', '#fecfef', '#fdfbfb', '#ffdde1', '#ee9ca7']; // 浪漫的粉色系
+
+            // 粒子类
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 3 + 1;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.alpha = 1;
+                    this.friction = 0.95;
+                }
+                update() {
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= 0.02;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // 生成爆炸效果
+            function explode(x, y) {
+                for(let i = 0; i < 50; i++) {
+                    particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+                }
+            }
+
+            // 动画循环
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                particles = particles.filter(p => p.alpha > 0);
+                animationFrame = requestAnimationFrame(animate);
+            }
+
+            // 定时随机位置放烟花
+            fireworksInterval = setInterval(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height / 2);
+                explode(x, y);
+            }, 600);
+
+            animate();
+        }
+
+        function stopFireworks() {
+            clearInterval(fireworksInterval);
+            cancelAnimationFrame(animationFrame);
+            const canvas = document.getElementById('fireworks-canvas');
+            if(canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+    </script>
+</body>
+</html>
